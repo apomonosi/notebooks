@@ -1,0 +1,26 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: vagrant
+  provider:
+    name: libvirt
+  provision: true
+  parallel: false
+  ssh_connection_options:
+    - '-o ForwardAgent=Yes'
+platforms:
+  - name: notebooks.zeppelin
+    box: fedora/43
+    instance_raw_config_args:
+      - "vm.network \"forwarded_port\", guest: 8000, host: 8000"
+    cpus: 2
+    memory: "2048"
+provisioner:
+  name: ansible
+  config_options:
+    ssh_connection:
+      ssh_args: -o ForwardAgent=yes
+verifier:
+  name: ansible
+...

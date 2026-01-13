@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  author: L. M. Jensen
+  description: Mathematical notebooks combo role
+  company: DTU, Risø
+  license: MIT
+  min_ansible_version: "9.4"
+  role_name: coders
+  namespace: rithpc
+  platforms:
+    - name: Fedora
+      versions:
+        - "43"
+  galaxy_tags:
+    - notebooks
+
+dependencies: []
+...

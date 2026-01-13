@@ -1,0 +1,13 @@
+---
+# vars file for notebooks
+
+notebook_packages:
+  'jupyter':
+     - vim
+  ' marimo':
+     - vim
+    'pluto':
+     - vim
+   'quarto':
+     - vim
+...

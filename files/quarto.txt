@@ -1,0 +1,7 @@
+python3 -m pip install jupyter jupyterlab
+python3 -m pip install matplotlib plotly
+python3 -m jupyter lab hello.ipynb
+
+
+https://pypi.org/project/quarto-cli/
+https://docs.posit.co/resources/install-quarto.html

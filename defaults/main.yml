@@ -1,0 +1,10 @@
+---
+# defaults file for notebooks
+# noteboot_type: "jupyter", "marimo", "pluto", "quarto"
+# notebook_profile: "os", "podman", "docker"
+
+
+# default values
+
+notebooks_type: "jupyter"
+notebooks_profile: "os"

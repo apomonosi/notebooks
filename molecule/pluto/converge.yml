@@ -1,0 +1,15 @@
+---
+
+- name: Converge
+  hosts: all
+  gather_facts: true
+
+  tasks:
+
+    - name: Include | role notebooks
+      ansible.builtin.include_role:
+        name: "notebooks"
+      vars:
+        coders_type: "pluto"
+        coders_profile: "os"
+...

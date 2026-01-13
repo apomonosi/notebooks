@@ -1,0 +1,25 @@
+---
+
+# tasks file for notebooks
+
+- name: Check | notebooks_ variables are defined
+  ansible.builtin.assert:
+    that:
+      - notebooks_type is defined
+      - notebooks_profile is defined
+    fail_msg: "'notebooks_type' must be defined"
+    success_msg: "Package | list {{ notebooks_type }}"
+
+- name: Packages | install {{ __notebooks_packages[notebooks_type] }}
+  ansible.builtin.package:
+    name: "{{ __notebooks_packages[notebooks_type] }}"
+    state: present
+  become: true
+
+- name: Import | notebooks tasks
+  ansible.builtin.import_tasks: "redhat_{{ notebooks_type }}.yml"
+  when:
+    - ansible_os_family == 'RedHat'
+  become: true
+
+...
