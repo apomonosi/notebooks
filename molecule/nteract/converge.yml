@@ -9,6 +9,6 @@
       ansible.builtin.include_role:
         name: "notebooks"
       vars:
-        coders_type: "nteract"
-        coders_profile: "os"
+        notebooks_type: "nteract"
+        notebooks_profile: "os"
 ...

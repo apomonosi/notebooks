@@ -1,0 +1,98 @@
+---
+# tasks file for polynote on RedHat/Fedora
+
+- name: Polynote | Set versions
+  ansible.builtin.set_fact:
+    polynote_version: "0.6.0"
+    spark_version: "3.5.0"
+    scala_version: "2.13"
+
+- name: Polynote | Check if Polynote is already installed
+  ansible.builtin.stat:
+    path: "/opt/polynote-{{ polynote_version }}"
+  register: polynote_dir
+
+- name: Polynote | Download Polynote distribution
+  ansible.builtin.get_url:
+    url: "https://github.com/polynote/polynote/releases/download/{{ polynote_version }}/polynote-dist.tar.gz"
+    dest: "/tmp/polynote-{{ polynote_version }}.tar.gz"
+    mode: '0644'
+  when: not polynote_dir.stat.exists
+
+- name: Polynote | Create Polynote directory
+  ansible.builtin.file:
+    path: "/opt/polynote-{{ polynote_version }}"
+    state: directory
+    mode: '0755'
+  when: not polynote_dir.stat.exists
+
+- name: Polynote | Extract Polynote
+  ansible.builtin.unarchive:
+    src: "/tmp/polynote-{{ polynote_version }}.tar.gz"
+    dest: "/opt/polynote-{{ polynote_version }}"
+    remote_src: true
+  when: not polynote_dir.stat.exists
+
+- name: Polynote | Check if Spark is already installed
+  ansible.builtin.stat:
+    path: "/opt/spark-{{ spark_version }}"
+  register: spark_dir
+
+- name: Polynote | Download Apache Spark
+  ansible.builtin.get_url:
+    url: "https://archive.apache.org/dist/spark/spark-{{ spark_version }}/spark-{{ spark_version }}-bin-hadoop3-scala{{ scala_version }}.tgz"
+    dest: "/tmp/spark-{{ spark_version }}.tgz"
+    mode: '0644'
+  when: not spark_dir.stat.exists
+
+- name: Polynote | Extract Spark
+  ansible.builtin.unarchive:
+    src: "/tmp/spark-{{ spark_version }}.tgz"
+    dest: /opt/
+    remote_src: true
+    creates: "/opt/spark-{{ spark_version }}-bin-hadoop3-scala{{ scala_version }}"
+  when: not spark_dir.stat.exists
+
+- name: Polynote | Create Spark symlink
+  ansible.builtin.file:
+    src: "/opt/spark-{{ spark_version }}-bin-hadoop3-scala{{ scala_version }}"
+    dest: "/opt/spark-{{ spark_version }}"
+    state: link
+  when: not spark_dir.stat.exists
+
+- name: Polynote | Create Polynote config directory
+  ansible.builtin.file:
+    path: "/opt/polynote-{{ polynote_version }}/config"
+    state: directory
+    mode: '0755'
+
+- name: Polynote | Create basic Polynote configuration
+  ansible.builtin.copy:
+    content: |
+      listen:
+        host: 0.0.0.0
+        port: 8192
+      storage:
+        dir: notebooks
+        mounts:
+          examples:
+            dir: examples
+      spark:
+        properties:
+          spark.master: local[*]
+          spark.driver.memory: 2g
+          spark.executor.memory: 2g
+    dest: "/opt/polynote-{{ polynote_version }}/config/config.yml"
+    mode: '0644'
+
+- name: Polynote | Set SPARK_HOME environment variable
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    line: "SPARK_HOME=/opt/spark-{{ spark_version }}"
+    create: true
+    mode: '0644'
+
+- name: Polynote | Display Polynote installation path
+  ansible.builtin.debug:
+    msg: "Polynote installed at /opt/polynote-{{ polynote_version }}"
+...

@@ -5,7 +5,7 @@ galaxy_info:
   company: DTU, Risø
   license: MIT
   min_ansible_version: "9.4"
-  role_name: coders
+  role_name: notebooks
   namespace: rithpc
   platforms:
     - name: Fedora

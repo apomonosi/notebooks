@@ -1,0 +1,66 @@
+---
+# tasks file for quarto on RedHat/Fedora
+
+- name: Quarto | Set Quarto version
+  ansible.builtin.set_fact:
+    quarto_version: "1.4.550"
+
+- name: Quarto | Check if Quarto is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/quarto
+  register: quarto_binary
+
+- name: Quarto | Download Quarto
+  ansible.builtin.get_url:
+    url: "https://github.com/quarto-dev/quarto-cli/releases/download/v{{ quarto_version }}/quarto-{{ quarto_version }}-linux-amd64.tar.gz"
+    dest: "/tmp/quarto-{{ quarto_version }}-linux-amd64.tar.gz"
+    mode: '0644'
+  when: not quarto_binary.stat.exists
+
+- name: Quarto | Extract Quarto
+  ansible.builtin.unarchive:
+    src: "/tmp/quarto-{{ quarto_version }}-linux-amd64.tar.gz"
+    dest: /opt/
+    remote_src: true
+    creates: "/opt/quarto-{{ quarto_version }}"
+  when: not quarto_binary.stat.exists
+
+- name: Quarto | Create symlink for Quarto
+  ansible.builtin.file:
+    src: "/opt/quarto-{{ quarto_version }}/bin/quarto"
+    dest: /usr/local/bin/quarto
+    state: link
+  when: not quarto_binary.stat.exists
+
+- name: Quarto | Check Quarto version
+  ansible.builtin.command:
+    cmd: quarto --version
+  register: quarto_check
+  changed_when: false
+
+- name: Quarto | Display Quarto version
+  ansible.builtin.debug:
+    msg: "Quarto version: {{ quarto_check.stdout }}"
+
+- name: Quarto | Install Jupyter kernel for Quarto
+  ansible.builtin.pip:
+    name:
+      - jupyter
+      - jupyterlab
+      - matplotlib
+      - plotly
+    state: present
+    executable: pip3
+  when: notebooks_profile == 'os'
+
+- name: Quarto | Verify Quarto installation
+  ansible.builtin.command:
+    cmd: quarto check
+  register: quarto_verify
+  changed_when: false
+  failed_when: false
+
+- name: Quarto | Display Quarto check
+  ansible.builtin.debug:
+    msg: "{{ quarto_verify.stdout_lines }}"
+...
