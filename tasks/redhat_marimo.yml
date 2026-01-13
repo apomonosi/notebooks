@@ -1,0 +1,44 @@
+---
+# tasks file for marimo on RedHat/Fedora
+
+- name: Marimo | Ensure pip is up to date
+  ansible.builtin.pip:
+    name: pip
+    state: latest
+    executable: pip3
+
+- name: Marimo | Install marimo with recommended extras
+  ansible.builtin.pip:
+    name:
+      - "marimo[recommended]"
+    state: present
+    executable: pip3
+
+- name: Marimo | Install additional scientific packages
+  ansible.builtin.pip:
+    name:
+      - numpy
+      - pandas
+      - matplotlib
+      - polars
+      - altair
+    state: present
+    executable: pip3
+  when: notebooks_profile == 'os'
+
+- name: Marimo | Check marimo installation
+  ansible.builtin.command:
+    cmd: marimo --version
+  register: marimo_version
+  changed_when: false
+
+- name: Marimo | Display version
+  ansible.builtin.debug:
+    msg: "Marimo version: {{ marimo_version.stdout }}"
+
+- name: Marimo | Create marimo config directory
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.marimo"
+    state: directory
+    mode: '0755'
+...

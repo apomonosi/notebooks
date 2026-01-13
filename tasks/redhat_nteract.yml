@@ -1,0 +1,67 @@
+---
+# tasks file for nteract on RedHat/Fedora
+
+- name: Nteract | Set nteract version
+  ansible.builtin.set_fact:
+    nteract_version: "0.28.0"
+
+- name: Nteract | Check if nteract is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/nteract
+  register: nteract_binary
+
+- name: Nteract | Download nteract AppImage
+  ansible.builtin.get_url:
+    url: "https://github.com/nteract/nteract/releases/download/v{{ nteract_version }}/nteract-{{ nteract_version }}.AppImage"
+    dest: "/opt/nteract-{{ nteract_version }}.AppImage"
+    mode: '0755'
+  when: not nteract_binary.stat.exists
+
+- name: Nteract | Create symlink for nteract
+  ansible.builtin.file:
+    src: "/opt/nteract-{{ nteract_version }}.AppImage"
+    dest: /usr/local/bin/nteract
+    state: link
+  when: not nteract_binary.stat.exists
+
+- name: Nteract | Install FUSE for AppImage support
+  ansible.builtin.dnf:
+    name:
+      - fuse
+      - fuse-libs
+    state: present
+
+- name: Nteract | Create desktop entry directory
+  ansible.builtin.file:
+    path: /usr/share/applications
+    state: directory
+    mode: '0755'
+
+- name: Nteract | Create desktop entry
+  ansible.builtin.copy:
+    content: |
+      [Desktop Entry]
+      Version=1.0
+      Type=Application
+      Name=nteract
+      Comment=Interactive computing notebook
+      Exec=/usr/local/bin/nteract %F
+      Icon=nteract
+      Terminal=false
+      Categories=Development;Science;IDE;
+      MimeType=application/x-ipynb+json;
+    dest: /usr/share/applications/nteract.desktop
+    mode: '0644'
+
+- name: Nteract | Install Python kernel dependencies
+  ansible.builtin.pip:
+    name:
+      - jupyter
+      - ipykernel
+    state: present
+    executable: pip3
+
+- name: Nteract | Display nteract installation path
+  ansible.builtin.debug:
+    msg: "nteract installed at /usr/local/bin/nteract (v{{ nteract_version }})"
+...

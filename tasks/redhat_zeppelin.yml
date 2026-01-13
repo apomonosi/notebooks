@@ -1,0 +1,95 @@
+---
+# tasks file for zeppelin on RedHat/Fedora
+
+- name: Zeppelin | Set Zeppelin version
+  ansible.builtin.set_fact:
+    zeppelin_version: "0.11.1"
+    zeppelin_name: "zeppelin-0.11.1-bin-all"
+
+- name: Zeppelin | Check if Zeppelin is already installed
+  ansible.builtin.stat:
+    path: "/opt/{{ zeppelin_name }}"
+  register: zeppelin_dir
+
+- name: Zeppelin | Download Apache Zeppelin
+  ansible.builtin.get_url:
+    url: "https://archive.apache.org/dist/zeppelin/zeppelin-{{ zeppelin_version }}/{{ zeppelin_name }}.tgz"
+    dest: "/tmp/{{ zeppelin_name }}.tgz"
+    mode: '0644'
+  when: not zeppelin_dir.stat.exists
+
+- name: Zeppelin | Extract Zeppelin
+  ansible.builtin.unarchive:
+    src: "/tmp/{{ zeppelin_name }}.tgz"
+    dest: /opt/
+    remote_src: true
+    creates: "/opt/{{ zeppelin_name }}"
+  when: not zeppelin_dir.stat.exists
+
+- name: Zeppelin | Create symlink for Zeppelin
+  ansible.builtin.file:
+    src: "/opt/{{ zeppelin_name }}"
+    dest: /opt/zeppelin
+    state: link
+
+- name: Zeppelin | Set JAVA_HOME for Zeppelin
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    line: "JAVA_HOME=/usr/lib/jvm/java-11-openjdk"
+    create: true
+    mode: '0644'
+
+- name: Zeppelin | Create Zeppelin configuration from template
+  ansible.builtin.copy:
+    src: "/opt/{{ zeppelin_name }}/conf/zeppelin-site.xml.template"
+    dest: "/opt/{{ zeppelin_name }}/conf/zeppelin-site.xml"
+    remote_src: true
+    force: false
+    mode: '0644'
+
+- name: Zeppelin | Create Zeppelin environment configuration
+  ansible.builtin.copy:
+    src: "/opt/{{ zeppelin_name }}/conf/zeppelin-env.sh.template"
+    dest: "/opt/{{ zeppelin_name }}/conf/zeppelin-env.sh"
+    remote_src: true
+    force: false
+    mode: '0755'
+
+- name: Zeppelin | Configure Zeppelin to bind to all interfaces
+  ansible.builtin.lineinfile:
+    path: "/opt/{{ zeppelin_name }}/conf/zeppelin-env.sh"
+    line: 'export ZEPPELIN_ADDR=0.0.0.0'
+    regexp: '^#?\s*export ZEPPELIN_ADDR='
+
+- name: Zeppelin | Create Zeppelin systemd service
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      Description=Apache Zeppelin
+      After=network.target
+
+      [Service]
+      Type=forking
+      Environment="JAVA_HOME=/usr/lib/jvm/java-11-openjdk"
+      ExecStart=/opt/zeppelin/bin/zeppelin-daemon.sh start
+      ExecStop=/opt/zeppelin/bin/zeppelin-daemon.sh stop
+      ExecReload=/opt/zeppelin/bin/zeppelin-daemon.sh reload
+      User=root
+      Group=root
+      Restart=on-failure
+
+      [Install]
+      WantedBy=multi-user.target
+    dest: /etc/systemd/system/zeppelin.service
+    mode: '0644'
+
+- name: Zeppelin | Create Zeppelin notebooks directory
+  ansible.builtin.file:
+    path: "/opt/{{ zeppelin_name }}/notebook"
+    state: directory
+    mode: '0755'
+
+- name: Zeppelin | Display Zeppelin installation path
+  ansible.builtin.debug:
+    msg: "Apache Zeppelin installed at /opt/zeppelin (v{{ zeppelin_version }})"
+...

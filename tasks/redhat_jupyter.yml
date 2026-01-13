@@ -1,0 +1,65 @@
+---
+# tasks file for jupyter on RedHat/Fedora
+
+- name: Jupyter | Ensure pip is up to date
+  ansible.builtin.pip:
+    name: pip
+    state: latest
+    executable: pip3
+
+- name: Jupyter | Install Jupyter packages
+  ansible.builtin.pip:
+    name:
+      - jupyter
+      - jupyterlab
+      - notebook
+      - ipywidgets
+      - ipykernel
+    state: present
+    executable: pip3
+
+- name: Jupyter | Install additional scientific packages
+  ansible.builtin.pip:
+    name:
+      - numpy
+      - pandas
+      - matplotlib
+      - scipy
+      - seaborn
+      - plotly
+    state: present
+    executable: pip3
+  when: notebooks_profile == 'os'
+
+- name: Jupyter | Create Jupyter configuration directory
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.jupyter"
+    state: directory
+    mode: '0755'
+
+- name: Jupyter | Generate Jupyter config
+  ansible.builtin.command:
+    cmd: jupyter notebook --generate-config
+    creates: "{{ ansible_env.HOME }}/.jupyter/jupyter_notebook_config.py"
+  become: false
+
+- name: Jupyter | Check Jupyter installation
+  ansible.builtin.command:
+    cmd: jupyter --version
+  register: jupyter_version
+  changed_when: false
+
+- name: Jupyter | Display version
+  ansible.builtin.debug:
+    msg: "Jupyter installed: {{ jupyter_version.stdout_lines }}"
+
+- name: Jupyter | Check JupyterLab installation
+  ansible.builtin.command:
+    cmd: jupyter lab --version
+  register: jupyterlab_version
+  changed_when: false
+
+- name: Jupyter | Display JupyterLab version
+  ansible.builtin.debug:
+    msg: "JupyterLab version: {{ jupyterlab_version.stdout }}"
+...

@@ -1,13 +1,44 @@
 ---
 # vars file for notebooks
 
-notebook_packages:
-  'jupyter':
-     - vim
-  ' marimo':
-     - vim
-    'pluto':
-     - vim
-   'quarto':
-     - vim
+__notebooks_packages:
+  jupyter:
+    - python3
+    - python3-pip
+    - python3-devel
+    - gcc
+    - gcc-c++
+    - nodejs
+    - npm
+  marimo:
+    - python3
+    - python3-pip
+    - python3-devel
+    - gcc
+  pluto:
+    - wget
+    - tar
+    - gzip
+  quarto:
+    - python3
+    - python3-pip
+    - pandoc
+    - R-core
+    - wget
+  polynote:
+    - java-latest-openjdk
+    - java-latest-openjdk-devel
+    - wget
+    - tar
+  nteract:
+    - nodejs
+    - npm
+    - libXScrnSaver
+    - libappindicator
+    - libnotify
+  zeppelin:
+    - java-11-openjdk
+    - java-11-openjdk-devel
+    - wget
+    - tar
 ...

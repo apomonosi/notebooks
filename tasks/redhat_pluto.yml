@@ -1,0 +1,63 @@
+---
+# tasks file for pluto on RedHat/Fedora
+
+- name: Pluto | Set Julia version
+  ansible.builtin.set_fact:
+    julia_version: "1.10.0"
+    julia_short_version: "1.10"
+
+- name: Pluto | Check if Julia is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/julia
+  register: julia_binary
+
+- name: Pluto | Download Julia
+  ansible.builtin.get_url:
+    url: "https://julialang-s3.julialang.org/bin/linux/x64/{{ julia_short_version }}/julia-{{ julia_version }}-linux-x86_64.tar.gz"
+    dest: "/tmp/julia-{{ julia_version }}-linux-x86_64.tar.gz"
+    mode: '0644'
+  when: not julia_binary.stat.exists
+
+- name: Pluto | Extract Julia
+  ansible.builtin.unarchive:
+    src: "/tmp/julia-{{ julia_version }}-linux-x86_64.tar.gz"
+    dest: /opt/
+    remote_src: true
+    creates: "/opt/julia-{{ julia_version }}"
+  when: not julia_binary.stat.exists
+
+- name: Pluto | Create symlink for Julia
+  ansible.builtin.file:
+    src: "/opt/julia-{{ julia_version }}/bin/julia"
+    dest: /usr/local/bin/julia
+    state: link
+  when: not julia_binary.stat.exists
+
+- name: Pluto | Check Julia version
+  ansible.builtin.command:
+    cmd: julia --version
+  register: julia_check
+  changed_when: false
+
+- name: Pluto | Display Julia version
+  ansible.builtin.debug:
+    msg: "Julia version: {{ julia_check.stdout }}"
+
+- name: Pluto | Install Pluto package
+  ansible.builtin.shell: |
+    julia -e 'using Pkg; Pkg.add("Pluto")'
+  args:
+    creates: "{{ ansible_env.HOME }}/.julia/packages/Pluto"
+  become: false
+
+- name: Pluto | Verify Pluto installation
+  ansible.builtin.shell: |
+    julia -e 'using Pluto; println("Pluto installed successfully")'
+  register: pluto_check
+  changed_when: false
+  become: false
+
+- name: Pluto | Display Pluto status
+  ansible.builtin.debug:
+    msg: "{{ pluto_check.stdout }}"
+...
