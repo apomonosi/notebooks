@@ -54,9 +54,31 @@ mkdocs build
 
 ## Deployment
 
-The documentation can be deployed to:
+### GitHub Pages (Automated via GitHub Actions)
 
-- **GitHub Pages**: `mkdocs gh-deploy`
+This repository is configured to automatically deploy to GitHub Pages at:
+**https://apomonosi.github.io/webclaude**
+
+#### Setup Instructions:
+
+1. **Enable GitHub Pages** in your repository:
+   - Go to Settings → Pages
+   - Under "Build and deployment" → Source: Select **GitHub Actions**
+
+2. **Push to main branch**:
+   - The workflow in `.github/workflows/deploy-docs.yml` will automatically build and deploy
+   - Check the Actions tab to monitor deployment progress
+
+3. **Access your site**:
+   - Once deployed, visit https://apomonosi.github.io/webclaude
+
+The GitHub Actions workflow runs on:
+- Every push to the `main` branch
+- Manual trigger via workflow_dispatch
+
+### Alternative Deployment Options:
+
+- **Manual GitHub Pages**: `mkdocs gh-deploy`
 - **Netlify**: Connect repository and set build command to `mkdocs build`
 - **Vercel**: Use the `site/` directory as output
 - **Any static hosting**: Upload the contents of `site/` directory
